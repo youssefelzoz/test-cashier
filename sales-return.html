@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرتجع المبيعات - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --bg: #f4f7f6;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        /* --- تنسيقات شريط التنقل (Navbar) الموحدة --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--primary);
+        }
+
+        body:not(.is-mobile) .nav-item.dropdown:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* --- Page Layout --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--danger);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Search Box --- */
+        .search-box {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            font-family: 'Cairo';
+        }
+
+        .search-box input:focus {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            font-size: 1.1rem;
+        }
+
+        .btn-search {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-search:hover {
+            background: #334155;
+        }
+
+        .btn-return {
+            background: #fee2e2;
+            color: var(--danger);
+            padding: 8px 15px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+        }
+
+        .btn-return:hover {
+            background: #fca5a5;
+        }
+
+        .btn-disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            padding: 8px 15px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+        }
+
+        /* --- Cards & Tables --- */
+        .invoice-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            display: none;
+            margin-bottom: 30px;
+            border: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .returns-log-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            font-size: 1.05rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* --- الموبايل (نفس قواعد الهامبورجر الموحدة) --- */
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <div class="nav-brand">
+            <a href="index.html"><span>🛒 AL YAMEN</span></a>
+        </div>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item dropdown"><a href="#" class="nav-link" style="color: var(--primary);">المبيعات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="index.html">💰 نقطة البيع (POS)</a>
+                    <a href="sales.html">📄 فواتير المبيعات</a>
+                    <a href="sales-return.html" style="color: var(--danger);">↩️ مرتجع مبيعات</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown admin-only"><a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu"><a href="purchases.html">📥 فواتير المشتريات</a><a
+                        href="purchases-return.html">📤 مرتجع مشتريات</a></div>
+            </li>
+            <li class="nav-item dropdown admin-only"><a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu"><a href="stock-add.html">➕ إذن إضافة</a><a href="stock-issue.html">➖ إذن
+                        صرف</a><a href="stock-transfer.html">🔄 تحويل مخزني</a></div>
+            </li>
+            <li class="nav-item dropdown admin-only"><a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu"><a href="receipt.html">💵 سند قبض</a><a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown admin-only"><a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu"><a href="products.html">📦 تعريف الأصناف</a><a href="contacts.html">👥 جهات
+                        التعامل</a></div>
+            </li>
+            <li class="nav-item dropdown admin-only"><a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu"><a href="settings.html">⚙️ الإعدادات</a><a href="reports.html">📊 التقارير
+                        الشاملة</a></div>
+            </li>
+        </ul>
+        <div class="nav-actions">
+            <span class="user-info" id="topUserInfo">👤 تحميل...</span>
+            <button class="btn-logout" onclick="logout()">خروج 🚪</button>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">↩️ شاشة مرتجع المبيعات</h1>
+        </div>
+
+        <div class="search-box">
+            <input type="number" id="searchId" placeholder="اكتب رقم الفاتورة الأصلية للبحث..."
+                onkeypress="if(event.key === 'Enter') searchInvoice()">
+            <button class="btn btn-search" onclick="searchInvoice()">بحث 🔍</button>
+        </div>
+
+        <div id="invoiceCard" class="invoice-card">
+            <div
+                style="display: flex; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; align-items: center;">
+                <h3 style="margin: 0; font-size: 1.4rem;">الفاتورة رقم: <span id="invIdDisplay"
+                        style="color: var(--primary);">#0</span></h3>
+                <span id="invDateDisplay" style="color: #64748b; font-weight: bold;"></span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: right;">الصنف</th>
+                        <th>السعر</th>
+                        <th>الكمية الأصلية</th>
+                        <th>تم إرجاعه</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceItems"></tbody>
+            </table>
+        </div>
+
+        <div class="returns-log-section">
+            <h3
+                style="margin-top: 0; color: #1e293b; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;">
+                📋 سجل المرتجعات السابقة</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم المرتجع</th>
+                        <th>التاريخ والوقت</th>
+                        <th>رقم الفاتورة</th>
+                        <th>المنتجات المسترجعة</th>
+                        <th>قيمة الاسترداد</th>
+                    </tr>
+                </thead>
+                <tbody id="returnsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. إعدادات المستخدم والحماية والهامبورجر ---
+        window.onload = function () {
+            if (window.innerWidth <= 950) { document.body.classList.add('is-mobile'); }
+
+            const userDataStr = localStorage.getItem('pos_current_user');
+            if (!userDataStr) { window.location.href = "login.html"; return; }
+
+            const userData = JSON.parse(userDataStr);
+            document.getElementById('topUserInfo').innerText = `👤 ${userData.name}`;
+
+            if (userData.role === 'admin') {
+                document.body.classList.add('is-admin');
+            } else {
+                document.body.classList.add('is-cashier');
+                const adminItems = document.querySelectorAll('.admin-only');
+                adminItems.forEach(item => { item.style.display = 'none'; });
+            }
+
+            // لو جينا من صفحة المبيعات وفي رقم فاتورة في اللينك
+            const urlParams = new URLSearchParams(window.location.search);
+            const invId = urlParams.get('id');
+            if (invId) {
+                document.getElementById('searchId').value = invId;
+                searchInvoice();
+            }
+            renderReturnsLog();
+        };
+
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user');
+                window.location.href = "login.html";
+            }
+        }
+
+        function toggleMobileMenu() {
+            if (document.body.classList.contains('is-admin')) {
+                document.getElementById('navMenu').classList.toggle('mobile-active');
+            }
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                if (window.innerWidth <= 950 && document.body.classList.contains('is-admin')) {
+                    const parentItem = this.parentElement;
+                    const dropdown = parentItem.querySelector('.dropdown-menu');
+                    if (dropdown) {
+                        e.preventDefault();
+                        const isOpen = parentItem.classList.contains('open');
+                        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+                        if (!isOpen) parentItem.classList.add('open');
+                    }
+                }
+            });
+        });
+
+        // --- 2. قواعد البيانات ---
+        let historyDB = JSON.parse(localStorage.getItem('pos_history')) || [];
+        let returnsDB = JSON.parse(localStorage.getItem('pos_returns')) || [];
+        let currentInvoice = null;
+
+        // --- 3. البحث عن الفاتورة وعرضها ---
+        function searchInvoice() {
+            const idToSearch = parseInt(document.getElementById('searchId').value);
+            if (!idToSearch) return;
+
+            // تحديث الداتا بيز عشان نقرا أحدث التعديلات
+            historyDB = JSON.parse(localStorage.getItem('pos_history')) || [];
+
+            currentInvoice = historyDB.find(inv => inv.id === idToSearch);
+
+            if (!currentInvoice) {
+                document.getElementById('invoiceCard').style.display = 'none';
+                alert("لم يتم العثور على الفاتورة رقم " + idToSearch);
+                return;
+            }
+
+            document.getElementById('invIdDisplay').innerText = "#" + currentInvoice.id;
+            document.getElementById('invDateDisplay').innerText = currentInvoice.date;
+
+            const itemsBody = document.getElementById('invoiceItems');
+            itemsBody.innerHTML = currentInvoice.items.map((item, index) => {
+                const returnedAlready = item.returnedQty || 0;
+                const remainingQty = item.qty - returnedAlready;
+
+                const actionBtn = remainingQty > 0
+                    ? `<button class="btn-return" onclick="processReturn(${index})">إرجاع ↩️</button>`
+                    : `<button class="btn-disabled" disabled>تم الإرجاع بالكامل ✔️</button>`;
+
+                return `
+                    <tr>
+                        <td style="text-align: right; color: var(--text);">${item.name}</td>
+                        <td style="color: #64748b;">${item.price.toFixed(2)} ج.م</td>
+                        <td style="font-weight: 900; font-size: 1.1rem;">${item.qty}</td>
+                        <td style="color: var(--danger); font-weight: 900; font-size: 1.1rem;">${returnedAlready}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('invoiceCard').style.display = 'block';
+        }
+
+        // --- 4. عملية الإرجاع الذكية (تسمع في الداش بورد) ---
+        function processReturn(itemIndex) {
+            const item = currentInvoice.items[itemIndex];
+            const returnedAlready = item.returnedQty || 0;
+            const remainingQty = item.qty - returnedAlready;
+
+            const returnQtyStr = prompt(`كم قطعة تريد إرجاعها من (${item.name})؟\nالمتاح للإرجاع: ${remainingQty}`);
+            if (!returnQtyStr) return; // لو داس كنسل
+
+            const returnQty = parseInt(returnQtyStr);
+
+            if (isNaN(returnQty) || returnQty <= 0) return alert("الرجاء إدخال رقم صحيح!");
+            if (returnQty > remainingQty) return alert("الكمية المطلوبة للإرجاع أكبر من المتاح في الفاتورة!");
+
+            // 1. حساب قيمة الاسترداد
+            const refundAmount = returnQty * item.price;
+
+            // 2. تحديث الفاتورة الأصلية وتخزين قيمة المرتجع جواها عشان الداش بورد تقراها بسهولة
+            item.returnedQty = returnedAlready + returnQty;
+            currentInvoice.returnedAmount = (currentInvoice.returnedAmount || 0) + refundAmount;
+            localStorage.setItem('pos_history', JSON.stringify(historyDB));
+
+            // 3. تسجيل العملية في سجل المرتجعات المنفصل
+            const newReturnId = returnsDB.length > 0 ? returnsDB[returnsDB.length - 1].id + 1 : 1;
+            const returnTransaction = {
+                id: newReturnId,
+                date: new Date().toLocaleString('ar-EG'),
+                originalInvoiceId: currentInvoice.id,
+                total: refundAmount, // 🌟 ده المتغير السحري اللي بيخلي الداش بورد تحسبه صح
+                refundTotal: refundAmount, // محتفظين بيه احتياطي
+                itemsReturned: `${item.name} (x${returnQty})`
+            };
+
+            returnsDB.push(returnTransaction);
+            localStorage.setItem('pos_returns', JSON.stringify(returnsDB));
+
+            alert(`تم استرداد مبلغ ${refundAmount.toFixed(2)} ج.م بنجاح.`);
+
+            // 4. تحديث الشاشة
+            searchInvoice();
+            renderReturnsLog();
+        }
+
+        // --- 5. عرض سجل المرتجعات في الأسفل ---
+        function renderReturnsLog() {
+            const tbody = document.getElementById('returnsTableBody');
+            if (returnsDB.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 3rem; color: #94a3b8;">لا توجد عمليات مرتجع مسجلة.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = [...returnsDB].reverse().map(ret => {
+                // توافقية مع أي داتا قديمة
+                const val = ret.total || ret.refundTotal || 0;
+                return `
+                    <tr>
+                        <td style="color: var(--danger); font-weight: 900;">#R-${ret.id}</td>
+                        <td style="color: #64748b;">${ret.date}</td>
+                        <td><a href="sales.html" style="color: var(--info); font-weight: bold; text-decoration: none;">#${ret.originalInvoiceId}</a></td>
+                        <td>${ret.itemsReturned}</td>
+                        <td style="color: var(--danger); font-weight: 900; font-size: 1.1rem;">- ${val.toFixed(2)} ج.م</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+
+</html>

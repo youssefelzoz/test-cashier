@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحويل مخزني - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --border: #e2e8f0;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* --- Navbar Styles --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--blue);
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--blue);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+        }
+
+        /* --- Page Layout --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--blue);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            font-size: 1rem;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-blue:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        /* --- Cards & Forms --- */
+        .card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            border-top: 5px solid var(--blue);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            font-family: 'Cairo';
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        /* علامة السهم بين المخازن */
+        .transfer-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #cbd5e1;
+            margin-top: 25px;
+        }
+
+        /* --- Search & Table --- */
+        .search-area {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #searchResults {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            z-index: 1000;
+            border-radius: 0 0 8px 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .search-item:hover {
+            background: #eff6ff;
+            color: var(--blue);
+            font-weight: bold;
+            padding-right: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 15px;
+            text-align: right;
+            border-bottom: 2px solid var(--border);
+            font-size: 1rem;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f8fafc;
+            vertical-align: middle;
+            font-weight: bold;
+        }
+
+        .qty-input {
+            width: 120px;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Cairo';
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--blue);
+            background: #eff6ff;
+        }
+
+        .qty-input:focus {
+            border-color: var(--blue);
+            outline: none;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--danger);
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <a href="index.html"
+            style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                AL YAMEN</span></a>
+        <ul class="nav-menu">
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu"><a href="index.html">💰 نقطة البيع (POS)</a><a href="sales.html">📄 فواتير
+                        المبيعات</a><a href="sales-return.html">↩️ مرتجع مبيعات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu"><a href="purchases.html">📥 فواتير المشتريات</a><a
+                        href="purchases-return.html">📤 مرتجع مشتريات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link"
+                    style="color: white; background: #334155;">المخزون ▾</a>
+                <div class="dropdown-menu">
+                    <a href="stock-add.html">➕ إذن إضافة</a>
+                    <a href="stock-issue.html">➖ إذن صرف</a>
+                    <a href="stock-transfer.html" style="color: var(--blue);">🔄 تحويل مخزني</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu"><a href="receipt.html">💵 سند قبض</a><a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu"><a href="products.html">📦 تعريف الأصناف</a><a href="contacts.html">👥 جهات
+                        التعامل</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu"><a href="settings.html">⚙️ الإعدادات</a><a href="reports.html">📊 التقارير
+                        الشاملة</a></div>
+            </li>
+        </ul>
+        <div class="nav-actions"><span class="user-info">👤 الإدارة</span><button class="btn-logout"
+                onclick="logout()">خروج 🚪</button></div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">🔄 أمر تحويل مخزني</h1>
+                <p style="color: #64748b; margin: 5px 0 0;">نقل البضاعة بين الفروع والمخازن بدون تأثير مالي.</p>
+            </div>
+            <button class="btn btn-blue" onclick="saveStockTransfer()">💾 اعتماد التحويل</button>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+
+                <div class="form-group" style="flex: 1;">
+                    <label style="color: var(--danger);">📤 يُخصم من (المخزن المُرسِل): *</label>
+                    <select id="fromLocation" class="form-control" style="border-color: #fca5a5;">
+                        <option value="المخزن الرئيسي">المخزن الرئيسي (البدروم)</option>
+                        <option value="المعرض">المعرض (صالة البيع)</option>
+                        <option value="مخزن فرع ٢">مخزن فرع ٢</option>
+                    </select>
+                </div>
+
+                <div class="transfer-arrow">➡️</div>
+
+                <div class="form-group" style="flex: 1;">
+                    <label style="color: var(--primary);">📥 يُضاف إلى (المخزن المُستقبِل): *</label>
+                    <select id="toLocation" class="form-control" style="border-color: #86efac;">
+                        <option value="المعرض" selected>المعرض (صالة البيع)</option>
+                        <option value="المخزن الرئيسي">المخزن الرئيسي (البدروم)</option>
+                        <option value="مخزن فرع ٢">مخزن فرع ٢</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group" style="margin-top: 20px;">
+                <label>تاريخ التحويل:</label>
+                <input type="date" id="docDate" class="form-control">
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label>ملاحظات / اسم السائق أو المستلم:</label>
+                <input type="text" id="notes" class="form-control"
+                    placeholder="مثال: تم النقل بواسطة سيارة الشركة رقم كذا...">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3
+                style="margin-top: 0; color: var(--text); border-bottom: 2px dashed var(--border); padding-bottom: 10px;">
+                📦 الأصناف المراد نقلها</h3>
+
+            <div class="search-area">
+                <input type="text" id="productSearch" class="form-control"
+                    placeholder="🔍 ابحث عن صنف لنقله (بالكود أو الاسم)..." autocomplete="off">
+                <div id="searchResults"></div>
+            </div>
+
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th width="15%">كود الصنف</th>
+                        <th width="45%">اسم الصنف</th>
+                        <th width="30%" style="text-align: center;">الكمية المحولة (نقل)</th>
+                        <th width="10%" style="text-align: center;">حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="documentItemsBody">
+                    <tr id="emptyRow">
+                        <td colspan="4" style="text-align:center; color:#94a3b8; padding: 2rem;">لم يتم إدراج أصناف
+                            للتحويل بعد.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user'); // السطر ده بيمسح جلسة الموظف
+                window.location.href = "login.html";
+            }
+        }
+        // قواعد البيانات المؤقتة
+        const productsDB = {
+            "1": { name: "خبز فينو كيس" },
+            "2": { name: "جبنة عبور لاند" },
+            "3": { name: "لبن جهينة 1 لتر" },
+            "4": { name: "أرز الضحى 1كجم" },
+            "5": { name: "مكرونة الملكة" }
+        };
+
+        let stockDocsDB = JSON.parse(localStorage.getItem('pos_stock_docs')) || []; // نفس الدفتر بيشيل الـ 3 حركات
+        let docItems = [];
+
+        window.onload = function () {
+            document.getElementById('docDate').valueAsDate = new Date();
+        };
+
+        const searchInput = document.getElementById('productSearch');
+        const searchResults = document.getElementById('searchResults');
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.trim().toLowerCase();
+            if (!term) { searchResults.style.display = 'none'; return; }
+
+            const matches = Object.entries(productsDB).filter(([code, p]) => p.name.includes(term) || code === term);
+
+            if (matches.length > 0) {
+                searchResults.innerHTML = matches.map(([code, p]) => `
+                    <div class="search-item" onclick="addItem('${code}')">
+                        <span><strong style="color:var(--blue)">[${code}]</strong> ${p.name}</span>
+                        <span style="color: var(--blue); font-size: 1.2rem;">🔄</span>
+                    </div>
+                `).join('');
+                searchResults.style.display = 'block';
+            } else { searchResults.style.display = 'none'; }
+        });
+
+        function addItem(code) {
+            const product = productsDB[code];
+            if (product) {
+                const existing = docItems.find(i => i.code === code);
+                if (existing) {
+                    existing.qty += 1;
+                } else {
+                    docItems.push({ code, name: product.name, qty: 1 });
+                }
+                renderTable();
+            }
+            searchInput.value = '';
+            searchResults.style.display = 'none';
+        }
+
+        function updateQty(index, value) {
+            let val = parseInt(value);
+            if (isNaN(val) || val < 1) val = 1;
+            docItems[index].qty = val;
+            renderTable();
+        }
+
+        function removeItem(index) {
+            docItems.splice(index, 1);
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('documentItemsBody');
+            if (docItems.length === 0) {
+                tbody.innerHTML = '<tr id="emptyRow"><td colspan="4" style="text-align:center; color:#94a3b8; padding: 2rem;">لم يتم إدراج أصناف للتحويل بعد.</td></tr>';
+            } else {
+                tbody.innerHTML = docItems.map((item, index) => `
+                    <tr>
+                        <td style="color: #64748b;">${item.code}</td>
+                        <td style="font-size: 1.1rem;">${item.name}</td>
+                        <td style="text-align: center;">
+                            <input type="number" class="qty-input" value="${item.qty}" min="1" onchange="updateQty(${index}, this.value)">
+                        </td>
+                        <td style="text-align: center;">
+                            <button class="action-btn" onclick="removeItem(${index})" title="حذف الصنف">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function saveStockTransfer() {
+            const fromLoc = document.getElementById('fromLocation').value;
+            const toLoc = document.getElementById('toLocation').value;
+
+            // تحقق (Validation) ذكي لمنع الخطأ
+            if (fromLoc === toLoc) return alert("خطأ: لا يمكن التحويل لنفس المخزن! الرجاء تغيير المخزن المستقبِل.");
+            if (docItems.length === 0) return alert("خطأ: الإذن فارغ، الرجاء إضافة أصناف للتحويل.");
+
+            const notes = document.getElementById('notes').value.trim();
+            const date = document.getElementById('docDate').value;
+
+            // توليد رقم للإذن
+            const newId = stockDocsDB.length > 0 ? stockDocsDB[stockDocsDB.length - 1].id + 1 : 1;
+
+            const documentData = {
+                id: newId,
+                type: 'تحويل', // نوع الحركة 
+                fromLocation: fromLoc,
+                toLocation: toLoc,
+                date: date,
+                notes: notes,
+                items: [...docItems]
+            };
+
+            // حفظ في الدفتر
+            stockDocsDB.push(documentData);
+            localStorage.setItem('pos_stock_docs', JSON.stringify(stockDocsDB));
+
+            // للباك إند: هنا بنعمل API تبعت الداتا، والباك إند بيعمل Update: (ناقص من المخزن 1) و (زائد في المخزن 2)
+
+            alert(`تم حفظ أمر التحويل بنجاح برقم #${newId}!\nتم خصم البضاعة من (${fromLoc}) وإضافتها إلى (${toLoc}).`);
+            window.location.reload();
+        }
+    </script>
+</body>
+
+</html>

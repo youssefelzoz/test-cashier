@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرتجع المشتريات - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* --- Navbar Styles (Customized for AL YAMEN) --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #10b981;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--warning);
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--warning);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo';
+            transition: 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* --- Page Styles --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--warning);
+            margin: 0;
+        }
+
+        .search-box {
+            background: var(--panel);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--warning);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+        }
+
+        .btn-search {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-return {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 6px 12px;
+        }
+
+        .btn-return:hover {
+            background: #fde68a;
+        }
+
+        .btn-disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+            cursor: not-allowed;
+            padding: 6px 12px;
+        }
+
+        .invoice-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            display: none;
+            margin-bottom: 30px;
+            border: 2px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 12px;
+            text-align: right;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f8fafc;
+            font-weight: 600;
+        }
+
+        .returns-log-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <div class="nav-brand">
+            <a href="index.html"
+                style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                    AL YAMEN</span></a>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="index.html">💰 نقطة البيع (POS)</a>
+                    <a href="sales.html">📄 فواتير المبيعات</a>
+                    <a href="sales-return.html">↩️ مرتجع مبيعات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link" style="color: white; background: #334155;">المشتريات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="purchases.html">📥 فواتير المشتريات</a>
+                    <a href="purchases-return.html" style="color: var(--warning);">📤 مرتجع مشتريات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu">
+                    <a href="stock-add.html">➕ إذن إضافة</a>
+                    <a href="stock-issue.html">➖ إذن صرف</a>
+                    <a href="stock-transfer.html">🔄 تحويل مخزني</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="receipt.html">💵 سند قبض</a>
+                    <a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="products.html">📦 تعريف الأصناف</a>
+                    <a href="contacts.html">👥 جهات التعامل</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu">
+                    <a href="settings.html">⚙️ الإعدادات</a>
+                    <a href="reports.html">📊 التقارير الشاملة</a>
+                </div>
+            </li>
+        </ul>
+
+        <div class="nav-actions">
+            <span class="user-info">👤 أدمن</span>
+            <button class="btn-logout" onclick="logout()">خروج 🚪</button>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">📤 شاشة مرتجع المشتريات</h1>
+            <p style="color: #64748b; margin-top: 5px;">إرجاع بضاعة للموردين وخصم قيمتها من مديونيتهم.</p>
+        </div>
+
+        <div class="search-box">
+            <input type="number" id="searchId" placeholder="أدخل رقم فاتورة الشراء الداخلي (مثال: 1, 2...)"
+                onkeypress="if(event.key === 'Enter') searchInvoice()">
+            <button class="btn btn-search" onclick="searchInvoice()">بحث في المشتريات</button>
+        </div>
+
+        <div id="invoiceCard" class="invoice-card">
+            <div
+                style="display: flex; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 15px;">
+                <div>
+                    <h3 style="margin: 0; color: #1e293b;">فاتورة شراء رقم: <span id="invIdDisplay"
+                            style="color: var(--warning);">#0</span></h3>
+                    <div style="color: #64748b; margin-top: 5px; font-size: 0.9rem;">المورد: <strong
+                            id="supplierNameDisplay" style="color: var(--blue);">--</strong></div>
+                </div>
+                <div style="text-align: left;">
+                    <div id="invDateDisplay" style="color: #64748b; font-size: 0.9rem;"></div>
+                    <div id="invRefDisplay" style="font-size: 0.85rem; margin-top: 5px;"></div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الصنف</th>
+                        <th>تكلفة الشراء</th>
+                        <th style="text-align: center;">الكمية الأصلية</th>
+                        <th style="text-align: center;">تم إرجاعه</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceItems"></tbody>
+            </table>
+        </div>
+
+        <div class="returns-log-section">
+            <h3 style="margin-top: 0; color: #1e293b;">📋 سجل مرتجعات المشتريات السابقة</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم المرتجع</th>
+                        <th>التاريخ</th>
+                        <th>المورد</th>
+                        <th>المنتجات المسترجعة</th>
+                        <th>قيمة الاسترداد</th>
+                    </tr>
+                </thead>
+                <tbody id="returnsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        // قواعد البيانات من الذاكرة
+        let purchasesDB = JSON.parse(localStorage.getItem('pos_purchases')) || [];
+        let purchaseReturnsDB = JSON.parse(localStorage.getItem('pos_purchases_returns')) || []; // دفتر مخصص لمرتجعات المشتريات
+        let contactsDB = JSON.parse(localStorage.getItem('pos_contacts')) || [];
+
+        let currentInvoice = null;
+
+        window.onload = function () {
+            renderReturnsLog();
+        };
+
+        // دالة بحث وهمي للخروج (عشان الزرار اللي في الـ Navbar مايعملش Error)
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user'); // السطر ده بيمسح جلسة الموظف
+                window.location.href = "login.html";
+            }
+        }
+
+        // 1. البحث عن الفاتورة وعرضها
+        function searchInvoice() {
+            const idToSearch = parseInt(document.getElementById('searchId').value);
+            currentInvoice = purchasesDB.find(inv => inv.id === idToSearch);
+
+            if (!currentInvoice) {
+                document.getElementById('invoiceCard').style.display = 'none';
+                alert("لم يتم العثور على فاتورة مشتريات بهذا الرقم!");
+                return;
+            }
+
+            // جلب اسم المورد
+            const supplier = contactsDB.find(c => c.id == currentInvoice.supplierId);
+            const supplierName = supplier ? supplier.name : 'مورد غير معروف';
+
+            document.getElementById('invIdDisplay').innerText = "#" + currentInvoice.id;
+            document.getElementById('supplierNameDisplay').innerText = supplierName;
+            document.getElementById('invDateDisplay').innerText = currentInvoice.date;
+            document.getElementById('invRefDisplay').innerText = currentInvoice.reference ? `مرجع المورد: ${currentInvoice.reference}` : '';
+
+            const itemsBody = document.getElementById('invoiceItems');
+            itemsBody.innerHTML = currentInvoice.items.map((item, index) => {
+                const returnedAlready = item.returnedQty || 0;
+                const remainingQty = item.qty - returnedAlready;
+
+                const actionBtn = remainingQty > 0
+                    ? `<button class="btn btn-return" onclick="processReturn(${index})">إرجاع للمورد</button>`
+                    : `<button class="btn btn-disabled" disabled>تم الإرجاع بالكامل</button>`;
+
+                return `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.cost.toFixed(2)} ج.م</td>
+                        <td style="text-align: center;">${item.qty}</td>
+                        <td style="text-align: center; color: var(--danger); font-weight: bold;">${returnedAlready}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('invoiceCard').style.display = 'block';
+        }
+
+        // 2. عملية الإرجاع وتحديث حساب المورد
+        function processReturn(itemIndex) {
+            const item = currentInvoice.items[itemIndex];
+            const returnedAlready = item.returnedQty || 0;
+            const remainingQty = item.qty - returnedAlready;
+
+            const returnQtyStr = prompt(`كم قطعة تريد إرجاعها للمورد من (${item.name})؟\nالمتاح للإرجاع: ${remainingQty}`);
+            const returnQty = parseInt(returnQtyStr);
+
+            if (isNaN(returnQty) || returnQty <= 0) return;
+            if (returnQty > remainingQty) return alert("الكمية المطلوبة أكبر من المتاح!");
+
+            // أ. تحديث الفاتورة الأصلية
+            item.returnedQty = returnedAlready + returnQty;
+            localStorage.setItem('pos_purchases', JSON.stringify(purchasesDB));
+
+            // ب. حساب قيمة المرتجع (هتتخصم من ديوننا للمورد)
+            const refundAmount = returnQty * item.cost;
+            const newReturnId = purchaseReturnsDB.length > 0 ? purchaseReturnsDB[purchaseReturnsDB.length - 1].id + 1 : 1;
+
+            // جلب اسم المورد للسجل
+            const supplier = contactsDB.find(c => c.id == currentInvoice.supplierId);
+            const supplierName = supplier ? supplier.name : 'غير معروف';
+
+            // تسجيل حركة المرتجع
+            const returnTransaction = {
+                id: newReturnId,
+                date: new Date().toLocaleString('ar-EG'),
+                originalInvoiceId: currentInvoice.id,
+                supplierName: supplierName,
+                refundTotal: refundAmount,
+                itemsReturned: `${item.name} (x${returnQty})`
+            };
+
+            purchaseReturnsDB.push(returnTransaction);
+            localStorage.setItem('pos_purchases_returns', JSON.stringify(purchaseReturnsDB));
+
+            // ج. تحديث رصيد المورد في جهات التعامل (تقليل المديونية)
+            // رصيد المورد بيبقى سالب (ديون علينا). لما نرجعله بضاعة، هنجمع الفلوس على رصيده عشان يقل.
+            if (supplier) {
+                supplier.balance = (parseFloat(supplier.balance) || 0) + refundAmount;
+                localStorage.setItem('pos_contacts', JSON.stringify(contactsDB));
+            }
+
+            alert(`تم إرجاع البضاعة بنجاح!\nقيمة المرتجع: ${refundAmount.toFixed(2)} ج.م (تم خصمها من مديونية المورد).`);
+
+            searchInvoice();
+            renderReturnsLog();
+        }
+
+        // 3. عرض سجل مرتجعات المشتريات
+        function renderReturnsLog() {
+            const tbody = document.getElementById('returnsTableBody');
+            if (purchaseReturnsDB.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px; color: #64748b;">لا توجد مرتجعات مشتريات مسجلة</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = [...purchaseReturnsDB].reverse().map(ret => `
+                <tr>
+                    <td><span style="background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 6px;">#PR-${ret.id}</span></td>
+                    <td style="direction: ltr; text-align: right;">${ret.date}</td>
+                    <td style="font-weight: bold; color: var(--blue);">${ret.supplierName}</td>
+                    <td>${ret.itemsReturned}</td>
+                    <td style="font-weight: 900; color: var(--danger);">- ${ret.refundTotal.toFixed(2)} ج.م</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جهات التعامل - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f1f5f9;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+        }
+
+        /* --- Navbar Styles --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #10b981;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--blue);
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--blue);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo';
+            transition: 0.2s;
+        }
+
+        /* --- Page Styles --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            font-size: 1rem;
+        }
+
+        .btn-add {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #2563eb;
+        }
+
+        /* فلاتر البحث والنوع */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--blue);
+        }
+
+        .type-filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            color: #64748b;
+            font-family: 'Cairo';
+        }
+
+        .filter-btn.active {
+            background: #eff6ff;
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        /* الجدول */
+        .data-card {
+            background: var(--panel);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            text-align: right;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge-supplier {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-customer {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: 0.2s;
+        }
+
+        .edit-btn {
+            color: var(--blue);
+        }
+
+        .delete-btn {
+            color: var(--danger);
+        }
+
+        /* المودال */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Cairo';
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <a href="index.html"
+            style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                AL YAMEN</span></a>
+        <ul class="nav-menu">
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="index.html">💰 نقطة البيع (POS)</a>
+
+                    <a href="sales.html">📄 فواتير المبيعات</a>
+
+                    <a href="sales-return.html">↩️ مرتجع مبيعات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="purchases.html">📥 فواتير المشتريات</a>
+                    <a href="purchases-return.html">📤 مرتجع مشتريات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu">
+                    <a href="stock-add.html">➕ إذن إضافة</a>
+                    <a href="stock-issue.html">➖ إذن صرف</a>
+                    <a href="stock-transfer.html">🔄 تحويل مخزني</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="receipt.html">💵 سند قبض</a>
+                    <a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="products.html">📦 تعريف الأصناف</a>
+                    <a href="contacts.html">👥 جهات التعامل</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu">
+                    <a href="settings.html">⚙️ الإعدادات</a>
+                    <a href="reports.html">📊 التقارير الشاملة</a>
+                </div>
+            </li>
+        </ul>
+
+        <div class="nav-actions">
+            <span class="user-info">👤 أدمن</span>
+            <button class="btn-logout" onclick="logout()">خروج 🚪</button>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">👥 جهات التعامل (العملاء والموردين)</h1>
+            <button class="btn btn-add" onclick="openModal()">➕ إضافة جهة جديدة</button>
+        </div>
+
+        <div class="controls-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="ابحث بالاسم أو التليفون..."
+                oninput="renderContacts()">
+            <div class="type-filters">
+                <button class="filter-btn" data-type="الكل" onclick="setFilter('الكل')">الكل</button>
+                <button class="filter-btn" data-type="عميل" onclick="setFilter('عميل')">العملاء فقط</button>
+                <button class="filter-btn" data-type="مورد" onclick="setFilter('مورد')">الموردين فقط</button>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>الاسم</th>
+                        <th>النوع</th>
+                        <th>رقم الهاتف</th>
+                        <th>الرصيد الافتتاحي (له/عليه)</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="contactsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="contactModal" class="modal-overlay">
+        <div class="modal-box">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                <h3 id="modalTitle" style="margin: 0; color: var(--blue);">إضافة جهة تعامل</h3>
+                <button onclick="closeModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #ef4444;">&times;</button>
+            </div>
+
+            <input type="hidden" id="contactId">
+
+            <div class="form-group">
+                <label>نوع الجهة:</label>
+                <select id="contactType" class="form-control">
+                    <option value="عميل">عميل (زبون دائم)</option>
+                    <option value="مورد">مورد (شركة بتنزل بضاعة)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>الاسم (الشركة أو الشخص): *</label>
+                <input type="text" id="contactName" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>رقم الهاتف:</label>
+                <input type="text" id="contactPhone" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>الرصيد الافتتاحي (ج.م):</label>
+                <input type="number" id="contactBalance" class="form-control" placeholder="0 = لا يوجد ديون سابقة"
+                    value="0">
+                <small style="color: #64748b;">(أدخل قيمة موجبة لو العميل عليه فلوس، وسالبة لو المورد له فلوس)</small>
+            </div>
+
+            <button class="btn btn-add" style="width: 100%; margin-top: 15px;" onclick="saveContact()">💾 حفظ
+                البيانات</button>
+        </div>
+    </div>
+
+    <script>
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user'); // السطر ده بيمسح جلسة الموظف
+                window.location.href = "login.html";
+            }
+        }
+        // الـ LocalStorage لحد ما صاحبك يخلص الباك إند ويربط بالـ Database
+        // 1. قراءة قاعدة البيانات والفلتر المحفوظ من الـ LocalStorage
+        let contactsDB = JSON.parse(localStorage.getItem('pos_contacts')) || [];
+        let currentFilter = localStorage.getItem('pos_contacts_filter') || 'الكل';
+
+        // 2. دالة تشغيل الفلتر (تُستدعى عند الضغط على أزرار الفلتر أو عند فتح الصفحة)
+        function setFilter(type) {
+            currentFilter = type;
+            // حفظ الفلتر عشان لو عملنا ريفريش
+            localStorage.setItem('pos_contacts_filter', type);
+
+            // تظبيط شكل الزراير (إضافة لون للزرار النشط)
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === type) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // إعادة رسم الجدول بناءً على الفلتر الجديد
+            renderContacts();
+        }
+
+        // 3. تشغيل الفلتر المحفوظ أوتوماتيك أول ما الصفحة تفتح
+        window.onload = function () {
+            setFilter(currentFilter);
+        };
+
+        // 4. دالة رسم الجدول (بناءً على البحث والفلتر)
+        function renderContacts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const tbody = document.getElementById('contactsTableBody');
+
+            // فلترة بالنوع (عميل/مورد/الكل) والبحث (الاسم/التليفون)
+            let filtered = contactsDB.filter(c => {
+                const matchesType = currentFilter === 'الكل' || c.type === currentFilter;
+                const matchesSearch = c.name.toLowerCase().includes(searchTerm) || (c.phone && c.phone.includes(searchTerm));
+                return matchesType && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #64748b;">لا توجد جهات تعامل مسجلة في هذا القسم</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.reverse().map(c => {
+                const badgeClass = c.type === 'مورد' ? 'badge-supplier' : 'badge-customer';
+                // تلوين الرصيد (أحمر للديون، أخضر لفلوسنا، أسود لو مصفر)
+                let balanceStyle = c.balance == 0 ? "color: #1e293b;" : (c.balance > 0 ? "color: var(--primary);" : "color: var(--danger);");
+
+                return `
+            <tr>
+                <td><span style="background: #f1f5f9; padding: 4px 8px; border-radius: 6px;">#${c.id}</span></td>
+                <td style="font-weight: 900;">${c.name}</td>
+                <td><span class="badge ${badgeClass}">${c.type}</span></td>
+                <td style="direction: ltr; text-align: right;">${c.phone || '-'}</td>
+                <td style="font-weight: 900; ${balanceStyle}">${parseFloat(c.balance).toFixed(2)} ج.م</td>
+                <td>
+                    <button class="action-btn edit-btn" onclick="openModal(${c.id})" title="تعديل">✏️</button>
+                    <button class="action-btn delete-btn" onclick="deleteContact(${c.id})" title="حذف">🗑️</button>
+                </td>
+            </tr>
+        `;
+            }).join('');
+        }
+
+        // 5. فتح مودال (نافذة) الإضافة أو التعديل
+        function openModal(id = null) {
+            if (id) {
+                // وضع التعديل (جلب بيانات الجهة الحالية)
+                const contact = contactsDB.find(c => c.id === id);
+                document.getElementById('modalTitle').innerText = 'تعديل بيانات الجهة';
+                document.getElementById('contactId').value = contact.id;
+                document.getElementById('contactType').value = contact.type;
+                document.getElementById('contactName').value = contact.name;
+                document.getElementById('contactPhone').value = contact.phone;
+                document.getElementById('contactBalance').value = contact.balance;
+            } else {
+                // وضع الإضافة الجديدة (تصفير الخانات)
+                document.getElementById('modalTitle').innerText = 'إضافة جهة تعامل';
+                document.getElementById('contactId').value = '';
+
+                // لو إنت واقف على فلتر معين، يخلي الإضافة لنفس النوع أوتوماتيك
+                document.getElementById('contactType').value = currentFilter === 'مورد' ? 'مورد' : 'عميل';
+
+                document.getElementById('contactName').value = '';
+                document.getElementById('contactPhone').value = '';
+                document.getElementById('contactBalance').value = '0';
+            }
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+
+        // 6. إغلاق المودال
+        function closeModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        // 7. حفظ البيانات (إضافة جديدة أو تعديل)
+        function saveContact() {
+            const id = document.getElementById('contactId').value;
+            const type = document.getElementById('contactType').value;
+            const name = document.getElementById('contactName').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const balance = parseFloat(document.getElementById('contactBalance').value) || 0;
+
+            if (!name) return alert("الرجاء إدخال اسم الجهة!");
+
+            if (id) {
+                // تحديث بيانات موجودة
+                const index = contactsDB.findIndex(c => c.id == id);
+                contactsDB[index] = { id: parseInt(id), type, name, phone, balance };
+            } else {
+                // إنشاء جهة جديدة برقم تسلسلي
+                const newId = contactsDB.length > 0 ? contactsDB[contactsDB.length - 1].id + 1 : 1;
+                contactsDB.push({ id: newId, type, name, phone, balance });
+            }
+
+            // حفظ في الذاكرة وإعادة رسم الجدول
+            localStorage.setItem('pos_contacts', JSON.stringify(contactsDB));
+            closeModal();
+            renderContacts();
+        }
+
+        // 8. حذف جهة التعامل
+        function deleteContact(id) {
+            if (confirm("هل أنت متأكد من حذف هذه الجهة نهائياً؟")) {
+                contactsDB = contactsDB.filter(c => c.id !== id);
+                localStorage.setItem('pos_contacts', JSON.stringify(contactsDB));
+                renderContacts();
+            }
+        }
+    </script>
+</body>
+
+</html>

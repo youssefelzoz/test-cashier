@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سند قبض - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+        }
+
+        /* --- Navbar Styles --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #10b981;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--primary);
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo';
+            transition: 0.2s;
+        }
+
+        /* --- Page Layout --- */
+        .page-container {
+            padding: 3rem 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .voucher-card {
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border-top: 8px solid var(--primary);
+        }
+
+        .voucher-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 20px;
+        }
+
+        .voucher-header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+
+        .voucher-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-family: 'Cairo';
+            outline: none;
+            transition: 0.3s;
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .amount-input-wrapper {
+            position: relative;
+        }
+
+        .amount-input-wrapper input {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            padding-left: 60px;
+            height: 70px;
+        }
+
+        .amount-input-wrapper span {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .balance-info {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border: 1px solid var(--border);
+        }
+
+        .balance-info.active {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <div class="nav-brand">
+            <a href="index.html"
+                style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                    AL YAMEN</span></a>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="index.html">💰 نقطة البيع (POS)</a>
+
+                    <a href="sales.html">📄 فواتير المبيعات</a>
+
+                    <a href="sales-return.html">↩️ مرتجع مبيعات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="purchases.html">📥 فواتير المشتريات</a>
+                    <a href="purchases-return.html">📤 مرتجع مشتريات</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu">
+                    <a href="stock-add.html">➕ إذن إضافة</a>
+                    <a href="stock-issue.html">➖ إذن صرف</a>
+                    <a href="stock-transfer.html">🔄 تحويل مخزني</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="receipt.html">💵 سند قبض</a>
+                    <a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="products.html">📦 تعريف الأصناف</a>
+                    <a href="contacts.html">👥 جهات التعامل</a>
+                </div>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu">
+                    <a href="settings.html">⚙️ الإعدادات</a>
+                    <a href="reports.html">📊 التقارير الشاملة</a>
+                </div>
+            </li>
+        </ul>
+
+        <div class="nav-actions">
+            <span class="user-info">👤 أدمن</span>
+            <button class="btn-logout" onclick="logout()">خروج 🚪</button>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="voucher-card">
+            <div class="voucher-header">
+                <h1>💵 سند قبض (استلام نقدية)</h1>
+                <p>إثبات دخول نقدية للخزينة (سداد عملاء، إيرادات أخرى)</p>
+            </div>
+
+            <div class="form-group">
+                <label>التاريخ:</label>
+                <input type="date" id="voucherDate" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>الجهة الدافعة (استلمنا من): *</label>
+                <select id="contactSelect" class="form-control" onchange="showBalance()">
+                    <option value="">-- اختر العميل أو جهة التعامل --</option>
+                </select>
+
+                <div id="balanceInfo" class="balance-info">
+                    <span style="color: #64748b; font-weight: bold;">الرصيد الحالي للجهة:</span>
+                    <span id="currentBalance" style="font-size: 1.2rem; font-weight: 900; direction: ltr;">0.00</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>المبلغ المستلم: *</label>
+                <div class="amount-input-wrapper">
+                    <input type="number" id="amount" class="form-control" placeholder="0.00" min="1">
+                    <span>ج.م</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>البيان / ملاحظات (سبب الاستلام):</label>
+                <input type="text" id="notes" class="form-control"
+                    placeholder="مثال: سداد دفعة من الحساب، دفعة مقدمة...">
+            </div>
+
+            <button class="btn btn-primary" onclick="saveVoucher()">💾 اعتماد السند وتحديث الرصيد</button>
+        </div>
+    </div>
+
+    <script>
+
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user'); // السطر ده بيمسح جلسة الموظف
+                window.location.href = "login.html";
+            }
+        }
+        let contactsDB = JSON.parse(localStorage.getItem('pos_contacts')) || [];
+        // بنحفظ في نفس دفتر السندات بتاع الدفع، بس بنميزه بكلمة "قبض"
+        let vouchersDB = JSON.parse(localStorage.getItem('pos_vouchers')) || [];
+
+        window.onload = function () {
+            document.getElementById('voucherDate').valueAsDate = new Date();
+
+            // تعبئة القائمة بجهات التعامل (العملاء في الغالب هما اللي بيدفعولنا)
+            const select = document.getElementById('contactSelect');
+            contactsDB.forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${c.name} (${c.type})</option>`;
+            });
+        };
+
+        function showBalance() {
+            const contactId = document.getElementById('contactSelect').value;
+            const balanceBox = document.getElementById('balanceInfo');
+            const balanceText = document.getElementById('currentBalance');
+
+            if (contactId) {
+                const contact = contactsDB.find(c => c.id == contactId);
+                let balance = parseFloat(contact.balance) || 0;
+
+                // لو الرصيد موجب (يعني العميل عليه فلوس لينا)
+                if (balance > 0) {
+                    balanceText.innerText = balance.toFixed(2) + " عليه";
+                    balanceText.style.color = "var(--primary)";
+                } else if (balance < 0) {
+                    balanceText.innerText = Math.abs(balance).toFixed(2) + " له";
+                    balanceText.style.color = "var(--danger)";
+                } else {
+                    balanceText.innerText = "0.00 (خالص)";
+                    balanceText.style.color = "#1e293b";
+                }
+                balanceBox.classList.add('active');
+            } else {
+                balanceBox.classList.remove('active');
+            }
+        }
+
+        function saveVoucher() {
+            const contactId = document.getElementById('contactSelect').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const notes = document.getElementById('notes').value.trim();
+            const date = document.getElementById('voucherDate').value;
+
+            if (!contactId) return alert("الرجاء اختيار الجهة الدافعة!");
+            if (!amount || amount <= 0) return alert("الرجاء إدخال مبلغ صحيح أكبر من الصفر!");
+
+            // 1. تسجيل السند في دفتر السندات
+            const newId = vouchersDB.length > 0 ? vouchersDB[vouchersDB.length - 1].id + 1 : 1;
+            const voucher = {
+                id: newId,
+                type: 'قبض', // التمييز هنا إن ده فلوس داخلة
+                date: date,
+                contactId: contactId,
+                amount: amount,
+                notes: notes || 'استلام دفعة نقدية'
+            };
+            vouchersDB.push(voucher);
+            localStorage.setItem('pos_vouchers', JSON.stringify(vouchersDB));
+
+            // 2. تحديث رصيد العميل 
+            const index = contactsDB.findIndex(c => c.id == contactId);
+            if (index > -1) {
+                // القبض بيقلل الرصيد (العميل عليه 1000، دفع 400، هنطرحهم يبقى عليه 600)
+                contactsDB[index].balance = (parseFloat(contactsDB[index].balance) || 0) - amount;
+                localStorage.setItem('pos_contacts', JSON.stringify(contactsDB));
+            }
+
+            alert(`تم استلام مبلغ ${amount} ج.م بنجاح!\nتم خصمه من مديونية العميل.`);
+            window.location.reload();
+        }
+    </script>
+</body>
+
+</html>

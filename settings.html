@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --border: #e2e8f0;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* --- Navbar Styles (AL YAMEN) --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #10b981;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid #64748b;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: #64748b;
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+        }
+
+        /* --- Page Layout --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            font-size: 1.1rem;
+        }
+
+        .btn-save {
+            background: #1e293b;
+            color: white;
+            box-shadow: 0 4px 10px rgba(30, 41, 59, 0.3);
+        }
+
+        .btn-save:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* --- Settings Cards --- */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            font-family: 'Cairo';
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: #64748b;
+            background: white;
+        }
+
+        /* Danger Zone */
+        .danger-zone {
+            border: 2px dashed var(--danger);
+            background: #fef2f2;
+        }
+
+        .danger-zone .card-header {
+            color: var(--danger);
+            border-bottom-color: #fecaca;
+        }
+
+        .danger-text {
+            color: #991b1b;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <a href="index.html"
+            style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                AL YAMEN</span></a>
+        <ul class="nav-menu">
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu"><a href="index.html">💰 نقطة البيع (POS)</a><a href="sales.html">📄 فواتير
+                        المبيعات</a><a href="sales-return.html">↩️ مرتجع مبيعات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu"><a href="purchases.html">📥 فواتير المشتريات</a><a
+                        href="purchases-return.html">📤 مرتجع مشتريات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu"><a href="stock-add.html">➕ إذن إضافة</a><a href="stock-issue.html">➖ إذن
+                        صرف</a><a href="stock-transfer.html">🔄 تحويل مخزني</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu"><a href="receipt.html">💵 سند قبض</a><a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">التعريفات ▾</a>
+                <div class="dropdown-menu"><a href="products.html">📦 تعريف الأصناف</a><a href="contacts.html">👥 جهات
+                        التعامل</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link"
+                    style="color: white; background: #334155;">الإدارة ▾</a>
+                <div class="dropdown-menu">
+                    <a href="settings.html" style="color: #64748b;">⚙️ الإعدادات</a>
+                    <a href="reports.html">📊 التقارير الشاملة</a>
+                </div>
+            </li>
+        </ul>
+        <div class="nav-actions"><span class="user-info">👤 الإدارة</span><button class="btn-logout"
+                onclick="logout()">خروج 🚪</button></div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">⚙️ إعدادات النظام</h1>
+            <button class="btn btn-save" onclick="saveSettings()">💾 حفظ التعديلات</button>
+        </div>
+
+        <div class="settings-grid">
+
+            <div class="card">
+                <div class="card-header">🏢 بيانات المحل / المؤسسة (تظهر على الفواتير)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>اسم المحل التجاري:</label>
+                        <input type="text" id="storeName" class="form-control" placeholder="مثال: أسواق اليمن">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف للتواصل:</label>
+                        <input type="text" id="storePhone" class="form-control" placeholder="مثال: 01012345678">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>عنوان المحل:</label>
+                        <input type="text" id="storeAddress" class="form-control"
+                            placeholder="مثال: شارع المحطة، بجوار البنك">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🖨️ إعدادات الفاتورة والماليات</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>رمز العملة:</label>
+                        <input type="text" id="currencySymbol" class="form-control" placeholder="مثال: ج.م أو ر.س">
+                    </div>
+                    <div class="form-group">
+                        <label>نسبة ضريبة القيمة المضافة (%):</label>
+                        <input type="number" id="taxRate" class="form-control" placeholder="مثال: 14" min="0">
+                        <small style="color: #94a3b8;">* اتركها 0 إذا كان المحل غير خاضع للضريبة</small>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>رسالة تذييل الفاتورة (Footer):</label>
+                        <input type="text" id="receiptFooter" class="form-control"
+                            placeholder="مثال: البضاعة المباعة لا ترد ولا تستبدل بعد 14 يوم">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card danger-zone">
+                <div class="card-header">⚠️ منطقة الخطر (إدارة البيانات)</div>
+                <p class="danger-text">تحذير: الأزرار التالية تقوم بمسح البيانات نهائياً ولا يمكن استرجاعها. تستخدم فقط
+                    عند بداية سنة مالية جديدة أو تصفية النظام.</p>
+
+                <div class="form-grid">
+                    <button class="btn btn-danger" onclick="factoryReset('transactions')">🗑️ مسح جميع الحركات المالية
+                        والفواتير فقط (تصفير الدرج)</button>
+                    <button class="btn btn-danger" onclick="factoryReset('all')" style="background: #7f1d1d;">☢️ ضبط
+                        المصنع بالكامل (مسح كل شيء بما فيها المنتجات والعملاء)</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user'); // السطر ده بيمسح جلسة الموظف
+                window.location.href = "login.html";
+            }
+        }
+        // إعدادات افتراضية في حالة فتح السيستم لأول مرة
+        const defaultSettings = {
+            storeName: "أسواق اليمن",
+            storePhone: "",
+            storeAddress: "",
+            currencySymbol: "ج.م",
+            taxRate: 0,
+            receiptFooter: "شكراً لزيارتكم، نتمنى رؤيتكم قريباً!"
+        };
+
+        // تحميل الإعدادات عند فتح الصفحة
+        window.onload = function () {
+            let savedSettings = JSON.parse(localStorage.getItem('pos_settings'));
+            if (!savedSettings) {
+                savedSettings = defaultSettings;
+            }
+
+            document.getElementById('storeName').value = savedSettings.storeName;
+            document.getElementById('storePhone').value = savedSettings.storePhone;
+            document.getElementById('storeAddress').value = savedSettings.storeAddress;
+            document.getElementById('currencySymbol').value = savedSettings.currencySymbol;
+            document.getElementById('taxRate').value = savedSettings.taxRate;
+            document.getElementById('receiptFooter').value = savedSettings.receiptFooter;
+        };
+
+        // دالة حفظ الإعدادات
+        function saveSettings() {
+            const newSettings = {
+                storeName: document.getElementById('storeName').value.trim() || "أسواق اليمن",
+                storePhone: document.getElementById('storePhone').value.trim(),
+                storeAddress: document.getElementById('storeAddress').value.trim(),
+                currencySymbol: document.getElementById('currencySymbol').value.trim() || "ج.م",
+                taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
+                receiptFooter: document.getElementById('receiptFooter').value.trim()
+            };
+
+            localStorage.setItem('pos_settings', JSON.stringify(newSettings));
+
+            // الباك إند هنا المفروض يستقبل الـ newSettings ويحفظها في جدول Settings في الداتا بيز
+
+            alert("✅ تم حفظ الإعدادات بنجاح!\nستظهر هذه التعديلات في الفواتير القادمة.");
+        }
+
+        // دالة ضبط المصنع
+        function factoryReset(type) {
+            if (type === 'transactions') {
+                const confirm1 = confirm("هل أنت متأكد من مسح جميع الفواتير والمبيعات والسندات؟\n(سيتم الاحتفاظ بالمنتجات والعملاء)");
+                if (confirm1) {
+                    localStorage.removeItem('pos_history');
+                    localStorage.removeItem('pos_returns');
+                    localStorage.removeItem('pos_purchases');
+                    localStorage.removeItem('pos_purchases_returns');
+                    localStorage.removeItem('pos_vouchers');
+                    localStorage.removeItem('pos_stock_docs');
+                    alert("تم تصفير الحسابات والفواتير بنجاح!");
+                    window.location.reload();
+                }
+            } else if (type === 'all') {
+                const confirm2 = confirm("☢️ تحذير نهائي: هل أنت متأكد من مسح النظام بالكامل؟ سيتم مسح المنتجات والعملاء وكل شيء!");
+                const confirm3 = prompt("اكتب كلمة 'مسح' لتأكيد العملية:");
+
+                if (confirm2 && confirm3 === 'مسح') {
+                    localStorage.clear(); // بيمسح اللوكال ستوريدج كله
+                    alert("تم إعادة ضبط المصنع للنظام بالكامل!");
+                    window.location.reload();
+                } else if (confirm3 !== null) {
+                    alert("تم إلغاء العملية، الكلمة غير متطابقة.");
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

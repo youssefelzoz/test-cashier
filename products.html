@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعريف الأصناف - Smart ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        /* --- Navbar Styles --- */
+        .erp-navbar {
+            background: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            height: 100%;
+        }
+
+        .nav-item {
+            height: 100%;
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            padding: 0 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-radius: 0 0 8px 8px;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--primary);
+        }
+
+        .nav-item:hover .dropdown-menu {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+        }
+
+        .dropdown-menu a:hover {
+            background: #f8fafc;
+            color: var(--primary);
+            padding-right: 25px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Cairo';
+            transition: 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* --- Page Layout --- */
+        .page-container {
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* --- Controls & Table --- */
+        .controls-card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            font-family: 'Cairo';
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .table-card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            text-align: right;
+            border-bottom: 2px solid var(--border);
+            font-size: 1.05rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: 0.2s;
+        }
+
+        .edit-btn {
+            color: var(--warning);
+        }
+
+        .edit-btn:hover {
+            color: #d97706;
+            transform: scale(1.1);
+        }
+
+        .delete-btn {
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+            color: #b91c1c;
+            transform: scale(1.1);
+        }
+
+        /* --- Modal Styles --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: scaleUp 0.3s ease;
+        }
+
+        @keyframes scaleUp {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 10px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            font-family: 'Cairo';
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e1;
+        }
+
+        @media (max-width: 950px) {
+
+            /* 1. الناف بار بياخد طول مفتوح ويرتب العناصر بالطول */
+            .erp-navbar {
+                height: auto;
+                flex-direction: column;
+                padding: 15px 10px;
+                gap: 15px;
+            }
+
+            /* 2. الشعار في المنتصف */
+            .nav-brand {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* 3. السر هنا: لف القوائم لسطر جديد إذا ضاقت الشاشة (Flex Wrap) */
+            .nav-menu {
+                display: flex !important;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+                height: auto;
+            }
+
+            .nav-item {
+                height: auto;
+                position: relative;
+            }
+
+            /* 4. تحويل الروابط لزراير صغيرة شيك (Chips) */
+            .nav-link {
+                padding: 8px 12px;
+                background: #334155;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                height: auto;
+                border: 1px solid #475569;
+            }
+
+            .nav-link:hover {
+                background: var(--primary);
+                border-color: var(--primary);
+            }
+
+            /* 5. تظبيط القائمة المنسدلة عشان تفتح في النص بالظبط */
+            .dropdown-menu {
+                top: 100%;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%) translateY(10px);
+                min-width: 160px;
+                z-index: 100;
+            }
+
+            .nav-item:hover .dropdown-menu,
+            .nav-item:active .dropdown-menu {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(5px);
+                /* حركة خفيفة للموبايل */
+            }
+
+            /* 6. زراير الأكشن (الوردية والخروج) في سطر لوحدهم */
+            .nav-actions {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #475569;
+            }
+
+            /* -------------------------------------
+               تعديلات ترتيب شاشة الـ POS للموبايل
+               ------------------------------------- */
+            .main-container {
+                display: flex !important;
+                flex-direction: column;
+                padding: 10px;
+                height: auto;
+                overflow-y: auto;
+                gap: 10px;
+            }
+
+            .summary-panel {
+                order: 1;
+                height: auto;
+                position: static;
+                background: var(--bg);
+                padding-bottom: 20px;
+            }
+
+            .cart-panel {
+                order: 2;
+                box-shadow: none;
+                border-radius: 12px;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="erp-navbar">
+        <div class="nav-brand"><a href="index.html"
+                style="font-size: 1.5rem;font-weight: 900;text-decoration: none;display: flex;align-items: center;cursor: pointer;color: #10b981;text-decoration-line: none;"><span>🛒
+                    AL YAMEN</span></a></div>
+        <ul class="nav-menu">
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المبيعات ▾</a>
+                <div class="dropdown-menu"><a href="index.html">💰 نقطة البيع (POS)</a><a href="sales.html">📄 فواتير
+                        المبيعات</a><a href="sales-return.html">↩️ مرتجع مبيعات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المشتريات ▾</a>
+                <div class="dropdown-menu"><a href="purchases.html">📥 فواتير المشتريات</a><a
+                        href="purchases-return.html">📤 مرتجع مشتريات</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">المخزون ▾</a>
+                <div class="dropdown-menu"><a href="stock-add.html">➕ إذن إضافة</a><a href="stock-issue.html">➖ إذن
+                        صرف</a><a href="stock-transfer.html">🔄 تحويل مخزني</a></div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">السندات ▾</a>
+                <div class="dropdown-menu"><a href="receipt.html">💵 سند قبض</a><a href="payment.html">💸 سند دفع</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link"
+                    style="color: white; background: #334155;">التعريفات ▾</a>
+                <div class="dropdown-menu">
+                    <a href="products.html" style="color: var(--primary);">📦 تعريف الأصناف</a>
+                    <a href="contacts.html">👥 جهات التعامل</a>
+                </div>
+            </li>
+            <li class="nav-item dropdown"><a href="#" class="nav-link">الإدارة ▾</a>
+                <div class="dropdown-menu"><a href="settings.html">⚙️ الإعدادات</a><a href="reports.html">📊 التقارير
+                        الشاملة</a></div>
+            </li>
+        </ul>
+        <div class="nav-actions"><span class="user-info">👤 الإدارة</span><button class="btn-logout"
+                onclick="logout()">خروج 🚪</button></div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-header">
+            <h1 class="page-title">📦 إدارة الأصناف والمنتجات</h1>
+            <button class="btn btn-primary" onclick="openModal()">➕ إضافة صنف جديد</button>
+        </div>
+
+        <div class="controls-card">
+            <input type="text" id="searchInput" class="search-input"
+                placeholder="🔍 ابحث عن صنف بالاسم، الكود، أو الباركود..." onkeyup="searchProducts()">
+            <div
+                style="font-weight: bold; color: #64748b; background: #f8fafc; padding: 10px 20px; border-radius: 8px;">
+                إجمالي الأصناف: <span id="totalProductsCount" style="color: var(--primary); font-size: 1.2rem;">0</span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="10%">كود الصنف</th>
+                        <th width="20%">الباركود (Barcode)</th>
+                        <th width="40%">اسم الصنف</th>
+                        <th width="15%">سعر البيع</th>
+                        <th width="15%" style="text-align: center;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header" id="modalTitle">إضافة صنف جديد</div>
+
+            <form id="productForm" onsubmit="saveProduct(event)">
+                <input type="hidden" id="editProductId">
+
+                <div class="form-group">
+                    <label>اسم الصنف: <span style="color:red">*</span></label>
+                    <input type="text" id="pName" class="form-control" placeholder="مثال: شيبسي عائلي" required>
+                </div>
+
+                <div class="form-group">
+                    <label>الباركود (اختياري - للبحث بالمسدس):</label>
+                    <input type="text" id="pBarcode" class="form-control" placeholder="امسح الباركود هنا...">
+                </div>
+
+                <div class="form-group">
+                    <label>سعر البيع للجمهور: <span style="color:red">*</span></label>
+                    <input type="number" id="pPrice" class="form-control" placeholder="0.00" step="0.01" min="0"
+                        required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" style="flex: 2;">💾 حفظ الصنف</button>
+                    <button type="button" class="btn btn-cancel" style="flex: 1;" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 🛡️ كود الحماية: يوضع في أول أي صفحة إدارية لمنع الكاشير من الدخول
+        const securityCheck = JSON.parse(localStorage.getItem('pos_current_user'));
+
+        // لو مفيش حد مسجل دخول، أو اللي مسجل ده مش أدمن (يعني كاشير) -> اطرده
+        if (!securityCheck || securityCheck.role !== 'admin') {
+            alert("⛔ غير مصرح لك بالدخول لهذه الصفحة!");
+            window.location.replace("pos.html"); // استخدمنا replace عشان ميقدرش يدوس زرار الرجوع (Back)
+        }
+        function logout() {
+            if (confirm("هل تريد تسجيل الخروج؟")) {
+                localStorage.removeItem('pos_current_user');
+                window.location.href = "login.html";
+            }
+        }
+
+        // 1. الداتا بيز المبدئية للأصناف لو السيستم لسه جديد
+        const defaultProducts = [
+            { id: "1", name: "خبز فينو كيس", price: 10.00, barcode: "1001" },
+            { id: "2", name: "جبنة عبور لاند", price: 25.00, barcode: "1002" },
+            { id: "3", name: "لبن جهينة 1 لتر", price: 38.00, barcode: "1003" },
+            { id: "4", name: "أرز الضحى 1كجم", price: 40.00, barcode: "1004" }
+        ];
+
+        // 2. قراءة الداتا من الذاكرة أو وضع الافتراضي
+        let productsDB = [];
+        function loadDatabase() {
+            const savedData = localStorage.getItem('pos_products');
+            if (savedData) {
+                productsDB = JSON.parse(savedData);
+            } else {
+                productsDB = [...defaultProducts];
+                localStorage.setItem('pos_products', JSON.stringify(productsDB));
+            }
+        }
+
+        // 3. عرض البيانات في الجدول
+        function renderTable(dataToRender = productsDB) {
+            const tbody = document.getElementById('productsTableBody');
+
+            document.getElementById('totalProductsCount').innerText = productsDB.length;
+
+            if (dataToRender.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 3rem; color: #94a3b8;">لا توجد أصناف مسجلة حالياً.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = dataToRender.map(p => `
+                <tr>
+                    <td style="color: #64748b; font-weight: bold;">[${p.id}]</td>
+                    <td><span style="background: #f1f5f9; padding: 4px 8px; border-radius: 4px; font-family: monospace;">${p.barcode || 'بدون'}</span></td>
+                    <td style="font-size: 1.1rem;">${p.name}</td>
+                    <td style="color: var(--primary); font-weight: 900; font-size: 1.1rem;">${parseFloat(p.price).toFixed(2)}</td>
+                    <td style="text-align: center;">
+                        <button class="action-btn edit-btn" onclick="openModal('${p.id}')" title="تعديل">✏️</button>
+                        <button class="action-btn delete-btn" onclick="deleteProduct('${p.id}')" title="حذف">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 4. فتح مودال الإضافة والتعديل
+        function openModal(editId = null) {
+            const modal = document.getElementById('productModal');
+            const title = document.getElementById('modalTitle');
+            const form = document.getElementById('productForm');
+
+            form.reset(); // تفريغ الخانات
+
+            if (editId) {
+                // وضع التعديل
+                title.innerText = "✏️ تعديل بيانات الصنف";
+                const product = productsDB.find(p => p.id === editId);
+                if (product) {
+                    document.getElementById('editProductId').value = product.id;
+                    document.getElementById('pName').value = product.name;
+                    document.getElementById('pBarcode').value = product.barcode || '';
+                    document.getElementById('pPrice').value = product.price;
+                }
+            } else {
+                // وضع الإضافة الجديدة
+                title.innerText = "➕ إضافة صنف جديد";
+                document.getElementById('editProductId').value = '';
+            }
+
+            modal.style.display = 'flex';
+            document.getElementById('pName').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        // 5. حفظ الصنف (إضافة أو تعديل)
+        function saveProduct(event) {
+            event.preventDefault(); // منع الريفريش
+
+            const editId = document.getElementById('editProductId').value;
+            const name = document.getElementById('pName').value.trim();
+            const barcode = document.getElementById('pBarcode').value.trim();
+            const price = parseFloat(document.getElementById('pPrice').value);
+
+            if (editId) {
+                // تعديل صنف موجود
+                const index = productsDB.findIndex(p => p.id === editId);
+                if (index !== -1) {
+                    productsDB[index].name = name;
+                    productsDB[index].barcode = barcode;
+                    productsDB[index].price = price;
+                }
+            } else {
+                // إضافة صنف جديد (توليد ID أوتوماتيك)
+                // بيدور على أعلى ID ويزود 1
+                let maxId = 0;
+                productsDB.forEach(p => {
+                    let currentId = parseInt(p.id);
+                    if (currentId > maxId) maxId = currentId;
+                });
+                const newId = (maxId + 1).toString();
+
+                productsDB.push({
+                    id: newId,
+                    name: name,
+                    barcode: barcode,
+                    price: price
+                });
+            }
+
+            // حفظ في الذاكرة وتحديث الشاشة
+            localStorage.setItem('pos_products', JSON.stringify(productsDB));
+            renderTable();
+            closeModal();
+            alert("تم حفظ بيانات الصنف بنجاح! ✅");
+        }
+
+        // 6. مسح الصنف
+        function deleteProduct(id) {
+            if (confirm("هل أنت متأكد من حذف هذا الصنف؟ لا يمكن التراجع عن هذه العملية! ⚠️")) {
+                productsDB = productsDB.filter(p => p.id !== id);
+                localStorage.setItem('pos_products', JSON.stringify(productsDB));
+                renderTable();
+            }
+        }
+
+        // 7. ميزة البحث السريع
+        function searchProducts() {
+            const term = document.getElementById('searchInput').value.trim().toLowerCase();
+            if (term === '') {
+                renderTable();
+            } else {
+                const filtered = productsDB.filter(p =>
+                    p.name.toLowerCase().includes(term) ||
+                    p.id === term ||
+                    (p.barcode && p.barcode.includes(term))
+                );
+                renderTable(filtered);
+            }
+        }
+
+        // تشغيل أولي
+        window.onload = () => {
+            loadDatabase();
+            renderTable();
+        };
+    </script>
+</body>
+
+</html>
